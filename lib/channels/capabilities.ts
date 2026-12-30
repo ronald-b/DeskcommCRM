@@ -354,6 +354,36 @@ export const CHANNEL_CAPABILITIES: Record<ProviderDeMensagem, ChannelCapabilitie
     figurinha: false,
     notaDeVideo: false,
   },
+  // Auto-restrição: fala pelo aparelho via REST, sem WABA atrás — texto livre a
+  // qualquer hora, e o risco de banimento é o do WhatsApp por volume/padrão.
+  //
+  // `voiceNote: "opus-only"` porque o PTT documenta OGG/Opus e não converte:
+  // quem envia precisa entregar ogg/opus mono.
+  //
+  // `confirmaAckPorMensagem: false` até a amostra viva de `Receipt` mostrar que
+  // o ack chega por mensagem; enquanto isso o sinal de envio sem ack não conta
+  // este canal.
+  fzap: {
+    freeformOutsideWindow: true,
+    requiresTemplates: false,
+    canManageTemplates: false,
+    banRisk: true,
+    minIntervalMs: null,
+    voiceNote: "opus-only",
+    groups: "none",
+    costPerMessage: false,
+    alteraMensagemEnviada: false,
+    podeReagir: true,
+    transmissao: false,
+    phonebook: false,
+    whatsappLabels: false,
+    statusUpdates: false,
+    reportaConversao: false,
+    marcaLidasPorMensagem: true,
+    confirmaAckPorMensagem: false,
+    figurinha: false,
+    notaDeVideo: false,
+  },
 };
 
 /**
@@ -398,6 +428,8 @@ export const CHANNEL_PROVIDER_WACALLS: ChannelProvider = "wacalls";
 export const CHANNEL_PROVIDER_TELEGRAM: ChannelProvider = "telegram";
 /** SMS (#4415) — o fornecedor; a conversa que ele abre é `channel = 'sms'`. */
 export const CHANNEL_PROVIDER_TWILIO: ChannelProvider = "twilio";
+/** FZAP: instância própria de WhatsApp por REST, auto-restrita. */
+export const CHANNEL_PROVIDER_FZAP: ChannelProvider = "fzap";
 
 /**
  * O provider em que o NÚMERO é a conexão: pareado por QR, a linha só vira
@@ -467,6 +499,7 @@ export const PROVIDERS_DE_MENSAGEM = [
   // e o motivo está lá embaixo.
   "telegram",
   "twilio",
+  "fzap",
   // Chat no site (Spec 36): texto livre na conversa aberta pelo visitante. Sem
   // telefone, pela mesma razão do Telegram.
   "webchat",
@@ -498,6 +531,7 @@ export const PROVIDERS_DE_TELEFONE = [
   "zernio",
   "datafy",
   "twilio",
+  "fzap",
 ] as const satisfies readonly Exclude<(typeof PROVIDERS_DE_MENSAGEM)[number], "zernio_social" | "telegram" | "webchat">[];
 
 /**
@@ -598,7 +632,21 @@ export function canalConhecidoSemMensagem(provider: string | null | undefined): 
  * O chat no site (Spec 36) pelo mesmo motivo: só responde a quem está na página
  * e abriu a conversa; não há a quem disparar em massa.
  */
-const PROVIDERS_SEM_CAMPANHA = ["telegram", "twilio", "webchat"] as const satisfies readonly ProviderDeMensagem[];
+const PROVIDERS_SEM_CAMPANHA = ["telegram", "twilio", "webchat", "fzap"] as const satisfies readonly ProviderDeMensagem[];
+
+/**
+ * Canais em que a mensagem só é vista com a conversa ABERTA na tela.
+ *
+ * O chat no site aceita o texto a qualquer hora (`freeformOutsideWindow: true`), mas ele
+ * fica na página: quem fechou a janela não recebe notificação nenhuma. Serve para
+ * responder a quem está ali, e não para avisar alguém horas depois.
+ */
+const PROVIDERS_SEM_AVISO_FORA_DA_TELA = ["webchat"] as const satisfies readonly ProviderDeMensagem[];
+
+/** `false` quando a mensagem pode ficar esperando numa janela que o contato já fechou. */
+export function avisaForaDaTela(provider: string | null | undefined): boolean {
+  return !(PROVIDERS_SEM_AVISO_FORA_DA_TELA as readonly string[]).includes(provider ?? "");
+}
 
 /**
  * O canal de campanha por E-MAIL (#3441, fatia E2a).
@@ -722,12 +770,13 @@ export function capabilitiesOf(provider: ChannelProvider): ChannelCapabilities {
  * A INGESTÃO desta conexão repassa a citação ("Responder" no WhatsApp) à
  * resposta do aviso de caso (#5257)? Não é capability do canal — a API oficial
  * também manda o contexto da resposta. Quem ainda não o lê é o NOSSO ingestor:
- * só `lib/waha/ingest.ts` passa `citacao` a `consumirRespostaDoSuporteNoWhatsApp`.
+ * só `lib/waha/ingest.ts` e `lib/channels/zernio/ingest.ts` passam `citacao` a
+ * `consumirRespostaDoSuporteNoWhatsApp`.
  * Ensinar a citar onde ela é ignorada deixaria a equipe sem resposta nenhuma.
  * Quando outro ingestor passar a citação, ele entra aqui.
  */
 export function ingestaoLeCitacaoDoAviso(provider: string | null | undefined): boolean {
-  return provider === "waha";
+  return provider === "waha" || provider === "zernio";
 }
 
 /**

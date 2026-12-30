@@ -90,6 +90,7 @@ Detalham schema SQL e payloads exatos. **Consulte antes de modelar qualquer cois
 | [`integracao/webhooks-de-saida.md`](integracao/webhooks-de-saida.md) | Webhook de saída do lado de quem recebe: cabeçalhos, assinatura com carimbo de tempo, id de entrega, exemplos em Node e Python, itens do negócio ganho (`lead.won`) e o esboço de um receptor de impressão (depende da #4860) |
 | [`integracao/mcp-oauth-por-contato.md`](integracao/mcp-oauth-por-contato.md) | Servidores MCP por agente com OAuth por contato: cadastro, link de autorização na conversa, escrita delegada, revogação e LGPD |
 | [`integracao/hotelaria-adaptadores.md`](integracao/hotelaria-adaptadores.md) | Hotelaria: ligar qualquer PMS pela conexão universal (webhook + tradutor) e construir um adaptador (contrato, kit de conformidade, exemplo Cloudbeds); mapa em [`architecture/hotelaria.architecture.json`](architecture/hotelaria.architecture.json) |
+| [`integracao/fzap-canal.md`](integracao/fzap-canal.md) | Canal FZAP (opcional, WhatsApp por API nativa/QR): escopo v1, matriz endpoint → documentação → conflito → medido ao vivo, conflitos documentais, pendências de medição, decisão de segurança e sonda de contrato |
 | [`specs/RECONCILIATION-LOG.md`](specs/RECONCILIATION-LOG.md) | Log de reconciliação entre specs |
 
 ## 4. Doutrina e arquitetura
@@ -115,6 +116,7 @@ Detalham schema SQL e payloads exatos. **Consulte antes de modelar qualquer cois
 | [`architecture/agent-turn.html`](architecture/agent-turn.html) | Diagrama do turno do agente (inbound → guardrails → outbound) |
 | [`architecture/agenda-no-turno.md`](architecture/agenda-no-turno.md) | Fonte de horários locais de reservas, releitura após ações e registros do próximo turno |
 | [`architecture/remetente-do-lembrete.md`](architecture/remetente-do-lembrete.md) | Canal dos lembretes por serviço, origem da reserva, ambiguidade e ciclo dos avisos |
+| [`architecture/canal-fzap.md`](architecture/canal-fzap.md) | Canal FZAP: diagramas Mermaid da entrada (webhook genérico → arquivo redigido → ingestão → efeitos), da saída (handler → adapter → `/chat/send/*`) e da aba de Conexões (rota neutra → módulo FZAP) |
 | [`specs/pre-go-live-whatsapp.md`](specs/pre-go-live-whatsapp.md) | Modo de teste do WhatsApp por canal: lista de telefones, abertura ao público e compatibilidade com autorização por origem |
 | [`specs/19`](specs/19-spec-console-de-agencia.md) | **Console de Agência** — operar N organizações clientes; unidade de cobrança decidida (retainer por cliente operado). Lei em [`doctrine/operacao-de-agentes.md`](doctrine/operacao-de-agentes.md) |
 | [`architecture/pre-go-live-whatsapp.architecture.json`](architecture/pre-go-live-whatsapp.architecture.json) | Mapa do pré-go-live, configuração administrativa e gate compartilhado |
@@ -156,6 +158,7 @@ acessibilidade).
 | [`runbooks/ativar-packaging.md`](runbooks/ativar-packaging.md) | **Ativação da doutrina de packaging** — os 3 passos que não cabem num PR (pacote público, check obrigatório, primeira release) |
 | [`runbooks/banco-externo-do-leigo.md`](runbooks/banco-externo-do-leigo.md) | **Banco de dados externo, para quem não programa** — ligar o banco MySQL do site (WordPress ou WooCommerce), escolher a receita e fazer o agente mostrar os itens e abrir o negócio no funil, passo a passo pela tela |
 | [`runbooks/custo-e-cota-do-supabase.md`](runbooks/custo-e-cota-do-supabase.md) | **“Meu Supabase estourou a cota”** — qual das cotas estourou e o que aparece na tela e no log (**§0**: banco, storage, MAU, egress e log, com `arquivo:linha` do código), como medir a origem do consumo, os dois intervalos da fila, as duas tabelas que só crescem, o aviso “Log Ingestion Exceeded” (1 GB de log no free) e as saídas em ordem de custo (limpar, plano pago, Supabase local) |
+| [`runbooks/trocar-texto-de-base-antigo.md`](runbooks/trocar-texto-de-base-antigo.md) | **“Meu agente diz que é assistente virtual”** — em instalação anterior à v1.22.0: ver qual texto de base está gravado, publicar o novo e voltar atrás |
 | [`runbooks/waha-hostgator.md`](runbooks/waha-hostgator.md) | Runbook do WAHA em produção |
 | [`runbooks/cloudpanel.md`](runbooks/cloudpanel.md) | **VPS que já tem CloudPanel/Nginx nas portas 80/443** — o modo proxy externo do kit, o endereço fixo para o Nginx do host e o 403 do webhook global |
 | [`runbooks/agenda-outlook.md`](runbooks/agenda-outlook.md) | **Agenda do Outlook** — registrar o aplicativo na Microsoft, o que a leitura faz e não faz, e o que olhar quando não conecta |

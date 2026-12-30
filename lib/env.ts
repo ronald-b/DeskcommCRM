@@ -143,6 +143,16 @@ const schema = z.object({
   // por `urlDoEco()` direto do process.env, no clique; declarado aqui para
   // constar do contrato de env.
   PROXY_ECHO_URL: z.string().optional().default(""),
+  // Verificação humana do chat no site (Cloudflare Turnstile). Só liga com as DUAS preenchidas.
+  TURNSTILE_SITE_KEY: z.string().optional().default(""),
+  TURNSTILE_SECRET_KEY: z.string().optional().default(""),
+  // Tetos diários (e o de 60/min por IP) do chat no site. Só "true" liga; em branco = desligado,
+  // sem derrubar o boot como um `z.enum` faria com a linha vazia do `.env.example`.
+  WEBCHAT_LIMITES_DIARIOS: z
+    .string()
+    .optional()
+    .default("")
+    .transform((v) => v.trim().toLowerCase() === "true"),
 
   /**
    * Retenção do arquivo do corpo cru dos webhooks (`webhook_events_log`).
@@ -300,6 +310,12 @@ const schema = z.object({
   // canal: sem aba em Conexões, rota de conexão 404, webhook recusado. Quem lê
   // é `canalGraphParceiroLigado()` em `lib/channels/graph-parceiro/credentials.ts`.
   DATAFY_ENABLED: z.string().optional().default(""),
+
+  // Canal FZAP (opcional). Só as duas juntas habilitam o modo gerenciado
+  // (provisionar instância via POST /admin/users). Vazias não quebram o boot,
+  // não escondem a aba e não afetam nenhum outro canal; o modo manual sempre existe.
+  FZAP_BASE_URL: z.string().optional().default(""),
+  FZAP_ADMIN_TOKEN: z.string().optional().default(""),
 
   // ─── Número oficial com um clique (migration 9093) — OPCIONAL ───
   //
